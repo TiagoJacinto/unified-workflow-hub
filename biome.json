@@ -1,9 +1,10 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "root": true,
   "vcs": {
-    "enabled": false,
-    "clientKind": "git",
-    "useIgnoreFile": false
+		"enabled": true,
+		"useIgnoreFile": true,
+		"clientKind": "git"
   },
   "files": {
     "ignoreUnknown": false,
@@ -34,9 +35,13 @@
     "indentStyle": "tab"
   },
   "assist": {
+		"enabled": true,
     "actions": {
+			"recommended": true,
       "source": {
-        "organizeImports": "on"
+				"recommended": true,
+				"organizeImports": "on",
+				"useSortedAttributes": "on"
       }
     }
   },
@@ -70,13 +75,35 @@
       }
     }
   },
+	"html": {
+		"formatter": {
+			"enabled": true
+		}
+	},
   "javascript": {
+		"assist": {
+			"enabled": true
+		},
+		"linter": {
+			"enabled": true
+		},
     "formatter": {
+			"enabled": true,
       "quoteStyle": "double"
     }
   },
   "css": {
+		"assist": {
+			"enabled": true
+		},
+		"formatter": {
+			"enabled": true
+		},
+		"linter": {
+			"enabled": true
+		},
     "parser": {
+      "cssModules": true,
       "tailwindDirectives": true
     }
   },
