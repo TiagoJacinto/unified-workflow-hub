@@ -22,4 +22,4 @@ pre-commit:
 
     - name: typecheck
       glob: "*.{ts,tsx}"
-      run: bun run typecheck
+      run: bun run check-types
