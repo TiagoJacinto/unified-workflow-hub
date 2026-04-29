@@ -1,0 +1,26 @@
+{
+  "name": "@unified-workflow-hub/api",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {},
+  "dependencies": {
+    "@trpc/client": "catalog:",
+    "@trpc/server": "catalog:",
+    "@unified-workflow-hub/auth": "workspace:*",
+    "@unified-workflow-hub/db": "workspace:*",
+    "@unified-workflow-hub/env": "workspace:*",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@unified-workflow-hub/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

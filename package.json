@@ -1,0 +1,52 @@
+{
+  "name": "unified-workflow-hub",
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "src/*"
+    ],
+    "catalog": {
+      "dotenv": "^17.2.2",
+      "zod": "^4.1.13",
+      "typescript": "^6",
+      "@types/node": "^22.13.14",
+      "next-themes": "^0.4.6",
+      "@trpc/server": "^11.16.0",
+      "@trpc/client": "^11.16.0",
+      "better-auth": "1.5.5",
+      "@types/react-dom": "^19.2.3"
+    }
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "check-types": "turbo check-types",
+    "dev:web": "turbo -F web dev",
+    "db:push": "turbo -F @unified-workflow-hub/db db:push",
+    "db:studio": "turbo -F @unified-workflow-hub/db db:studio",
+    "db:generate": "turbo -F @unified-workflow-hub/db db:generate",
+    "db:migrate": "turbo -F @unified-workflow-hub/db db:migrate",
+    "db:start": "turbo -F @unified-workflow-hub/db db:start",
+    "db:watch": "turbo -F @unified-workflow-hub/db db:watch",
+    "db:stop": "turbo -F @unified-workflow-hub/db db:stop",
+    "db:down": "turbo -F @unified-workflow-hub/db db:down",
+    "check": "ultracite check",
+    "fix": "ultracite fix"
+  },
+  "dependencies": {
+    "@unified-workflow-hub/env": "workspace:*",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.12",
+    "@types/node": "catalog:",
+    "@unified-workflow-hub/config": "workspace:*",
+    "lefthook": "latest",
+    "turbo": "^2.8.12",
+    "typescript": "catalog:",
+    "ultracite": "7.6.2"
+  },
+  "packageManager": "bun@1.3.8"
+}

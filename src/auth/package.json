@@ -1,0 +1,24 @@
+{
+  "name": "@unified-workflow-hub/auth",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {},
+  "dependencies": {
+    "@unified-workflow-hub/db": "workspace:*",
+    "@unified-workflow-hub/env": "workspace:*",
+    "better-auth": "catalog:",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@unified-workflow-hub/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}
