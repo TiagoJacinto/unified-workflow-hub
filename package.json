@@ -32,7 +32,8 @@
     "db:stop": "turbo -F @unified-workflow-hub/db db:stop",
     "db:down": "turbo -F @unified-workflow-hub/db db:down",
     "check": "ultracite check",
-    "fix": "ultracite fix"
+    "fix": "ultracite fix",
+    "typecheck": "turbo check-types"
   },
   "dependencies": {
     "@unified-workflow-hub/env": "workspace:*",
