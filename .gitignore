@@ -40,6 +40,16 @@ lerna-debug.log*
 # Better-T-Stack
 .alchemy
 
+# .agents
+.agents/
+!.agents/skills/
+
+# .claude
+.claude/
+!.claude/skills/
+!.claude/CLAUDE.md
+!.claude/settings.json
+
 # Testing
 coverage
 .nyc_output
