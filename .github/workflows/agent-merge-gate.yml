@@ -1,0 +1,39 @@
+name: Agent Merge Gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+jobs:
+  agent-merge-gate:
+    if: |
+      github.actor == 'tiagojacinto' ||
+      github.actor == 'opencode-ai[bot]' ||
+      contains(github.event.pull_request.labels.*.name, 'ready-for-agent')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install deps
+        run: bun install --frozen-lockfile
+
+      - name: Run lint check
+        run: bun run check
+
+      - name: Run type check
+        run: bun run check-types
+
+      - name: Run build
+        run: bun run build
+
+      - name: Merge PR
+        if: success()
+        run: |
+          gh pr merge --squash --delete-branch --admin --yes
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
