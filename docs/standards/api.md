@@ -186,11 +186,11 @@ export const requestRouter = router({
   create: protectedProcedure
     .input(requestSchema)
     .mutation(async ({ ctx, input }) => { /* ... */ }),
-  
+
   list: protectedProcedure
     .input(z.object({ status: z.enum(["pending", "approved"]).optional() }))
     .query(async ({ ctx, input }) => { /* ... */ }),
-  
+
   getById: protectedProcedure
     .input(z.object({ id: z.string().uuid() }))
     .query(async ({ ctx, input }) => { /* ... */ }),
@@ -306,15 +306,15 @@ Implement rate limiting at the procedure level or middleware:
 const rateLimiter = t.middleware(async ({ ctx, next }) => {
   const key = `ratelimit:${ctx.session.user.id}`
   const current = await ctx.redis.incr(key)
-  
+
   if (current === 1) {
     await ctx.redis.expire(key, 60) // 60 second window
   }
-  
+
   if (current > 100) { // 100 requests per minute
     throw new TRPCError({ code: "TOO_MANY_REQUESTS" })
   }
-  
+
   return next()
 })
 ```

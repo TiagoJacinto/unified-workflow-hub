@@ -45,14 +45,14 @@ export const requestRouter = router({
       // Implementation
       return result
     }),
-  
+
   list: protectedProcedure
     .input(z.object({ status: z.enum(["pending", "approved"]).optional() }))
     .query(async ({ ctx, input }) => {
       // Implementation
       return requests
     }),
-  
+
   getById: protectedProcedure
     .input(z.object({ id: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
@@ -278,15 +278,15 @@ const timingMiddleware = t.middleware(async ({ ctx, next }) => {
 const rateLimitMiddleware = t.middleware(async ({ ctx, next }) => {
   const key = `ratelimit:${ctx.user.id}`
   const current = await ctx.redis.incr(key)
-  
+
   if (current === 1) {
     await ctx.redis.expire(key, 60)
   }
-  
+
   if (current > 100) {
     throw new TRPCError({ code: "TOO_MANY_REQUESTS" })
   }
-  
+
   return next()
 })
 ```

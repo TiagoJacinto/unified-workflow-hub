@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { createDb } from "@/db";
+import * as schema from "@/db/schema";
 import { env } from "@/env/server";
 
 export function createAuth() {
