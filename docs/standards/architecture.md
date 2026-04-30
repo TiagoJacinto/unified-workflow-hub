@@ -1,47 +1,6 @@
 # Architecture Standards
 
-This document defines the business domain layer rules and architectural invariants for the unified-workflow-hub project.
-
-## Layer Dependency Rule
-
-The system follows a strict dependency direction from outer to inner:
-
-```
-Types → Config → Repo → Service → Runtime → UI
-```
-
-**Cross-cutting concerns** (auth, logging, observability) enter via **Providers** — they are injected into layers, not imported.
-
-### Layer Definitions
-
-| Layer | Responsibility | Rule |
-|-------|---------------|------|
-| **Types** | Pure TypeScript interfaces and types | No runtime dependencies |
-| **Config** | Environment validation, feature flags | Reads env vars, emits typed config |
-| **Repo** | Database access, schema definitions | Only talks to DB |
-| **Service** | Business logic, workflows | Uses Repo, emits Events |
-| **Runtime** | HTTP handlers, tRPC procedures | Uses Services |
-| **UI** | React components, user-facing code | Uses Runtime types only |
-
-### No Backward Dependencies
-
-- Types can reference Types
-- Config can reference Types
-- Repo can reference Config and Types
-- Service can reference Repo, Config, and Types
-- Runtime can reference all inner layers
-- UI can reference Runtime types only
-
-**Violation example:**
-```typescript
-// ❌ Service importing UI types
-import { Button } from "@/components/ui"
-
-// ✅ Cross-cutting via dependency injection
-interface NotificationService {
-  notify(message: string): Promise<void>
-}
-```
+This document defines architectural invariants for the unified-workflow-hub project.
 
 ## Architecture Invariants
 
@@ -73,11 +32,11 @@ Created → Approved → In Progress → Completed
     └─────────┴───→ Rejected
 ```
 
-State transitions are validated in **Service layer**. Events dispatch after successful transitions.
+State transitions are validated in the service layer. Events dispatch after successful transitions.
 
 ### Error Handling Strategy
 
-- **tRPC procedures**: Return typed errors, client handles via React Query callbacks
+- **API handlers**: Return typed errors, client handles via callbacks
 - **Integration handlers**: Log and retry with exponential backoff (max 3 attempts)
 - **UI**: Toast notifications with retry actions
 
@@ -105,14 +64,3 @@ import { logger } from "@/lib/logger"
 - **Services**: `*.service.ts` suffix
 - **Repositories**: `*.repo.ts` suffix
 - **Handlers**: `*.handler.ts` suffix
-
-## Dependency Injection Boundaries
-
-| From | To | Allowed |
-|------|-----|---------|
-| Runtime | Service | ✅ |
-| Runtime | Repo | ✅ (via Service) |
-| UI | Service | ❌ |
-| Service | UI | ❌ |
-| Repo | Service | ✅ |
-| Config | Any | ✅ |
