@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { createDb } from "@/db";
-import * as schema from "@/db/schema";
+import { account, session, user, verification } from "@/db/schema/auth";
 import { env } from "@/env/server";
 
 export function createAuth() {
@@ -11,8 +11,7 @@ export function createAuth() {
 	return betterAuth({
 		database: drizzleAdapter(db, {
 			provider: "pg",
-
-			schema,
+			schema: { user, session, account, verification },
 		}),
 		trustedOrigins: [env.CORS_ORIGIN],
 		emailAndPassword: {
