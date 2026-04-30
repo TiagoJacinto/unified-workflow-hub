@@ -1,0 +1,15 @@
+# UV Reference
+
+UV is the package manager used for Python dependencies in this project.
+
+## Usage
+
+```bash
+uv sync      # Sync dependencies
+uv add       # Add a package
+uv run       # Run a script with dependencies
+```
+
+## Configuration
+
+See pyproject.toml for dependency definitions.

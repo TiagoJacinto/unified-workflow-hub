@@ -1,0 +1,13 @@
+# Design System Reference for AI Agents
+
+## Colors
+
+Define project colors here.
+
+## Typography
+
+Define typography scale here.
+
+## Components
+
+Describe key components here.

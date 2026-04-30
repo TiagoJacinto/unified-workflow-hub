@@ -1,0 +1,11 @@
+# Turborepo Reference
+
+Turborepo is used for monorepo build orchestration.
+
+## Pipeline Configuration
+
+See turbo.json for pipeline definitions.
+
+## Task Dependencies
+
+Define task dependencies here.
