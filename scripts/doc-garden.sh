@@ -39,7 +39,8 @@ read_last_run() {
 update_tracker_last_run() {
   local date="$1"
   if [[ -f "$TRACKER" ]]; then
-    sed -i "s/^lastRun:.*/lastRun: $date/" "$TRACKER"
+    awk -v d="$date" 'NR==1 && /^---/{print; next} /^lastRun:/{print "lastRun: " d; next} {print}' "$TRACKER" > "${TRACKER}.new"
+    mv "${TRACKER}.new" "$TRACKER"
   fi
 }
 
@@ -217,11 +218,17 @@ strip_todos() {
   done
 }
 
+slugify() {
+  local str="$1"
+  echo "$str" | tr ' ' '-' | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]//g' | sed 's/-\+/-/g' | sed 's/^-\+//;s/-\+$//'
+}
+
 create_debt_file() {
   local debt_file="$1"
   local finding="$2"
   local created="$3"
 
+  mkdir -p "$(dirname "$debt_file")"
   cat > "$debt_file" << EOF
 ---
 created: $created
@@ -243,13 +250,21 @@ create_tech_debt_entry() {
   local debt_file="$4"
   local created="$5"
 
-  local line="| $item | $severity | open | $created | | $finding | garden | no | $debt_file | | $created |"
+  local rel_debt_file="${debt_file#$REPO_ROOT/}"
 
   if [[ -f "$TECH_DEBT" ]]; then
     if grep -q "| TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |" "$TECH_DEBT"; then
-      sed -i "s/| TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD | TBD |/$line/" "$TECH_DEBT"
+      awk -v i="$item" -v s="$severity" -v f="$finding" -v r="$rel_debt_file" -v c="$created" '
+        /\| TBD \| TBD \| TBD \| TBD \| TBD \| TBD \| TBD \| TBD \| TBD \| TBD \| TBD \|/ {
+          print "| " i " | " s " | open | " c " | | " f " | garden | no | " r " | | " c " |"
+          next
+        }
+        { print }
+      ' "$TECH_DEBT" > "${TECH_DEBT}.new"
+      mv "${TECH_DEBT}.new" "$TECH_DEBT"
     else
-      sed -i "/^| Item | Severity |/a\\$line" "$TECH_DEBT"
+      awk -v line="| $item | $severity | open | $created | | $finding | garden | no | $rel_debt_file | | $created |" 'NR==1{print;next} /\| Item \| Severity \|/{print; next} {print} END{print line}' "$TECH_DEBT" > "${TECH_DEBT}.new"
+      mv "${TECH_DEBT}.new" "$TECH_DEBT"
     fi
   fi
 }
@@ -265,15 +280,14 @@ update_finding_in_tracker() {
     return
   fi
 
-  local existing_line
-  existing_line=$(grep "| $file |" "$TRACKER" 2>/dev/null || true)
+  awk -v f="$file" -v i="$issue" -v fd="$found" -v af="$auto_fixed" -v df="$debt_file" -v fp="| $file |" '
+    NR == 1 { print; next }
+    index($0, fp) > 0 { next }
+    { print }
+    END { print "| " f " | " i " | " fd " | " af " | " df " |" }
+  ' "$TRACKER" > "${TRACKER}.new"
 
-  if [[ -n "$existing_line" ]]; then
-    sed -i "s|$existing_line||g" "$TRACKER"
-  fi
-
-  local new_line="| $file | $issue | $found | $auto_fixed | $debt_file |"
-  sed -i "/^| File | Issue |/a\\$new_line" "$TRACKER"
+  mv "${TRACKER}.new" "$TRACKER"
 }
 
 update_run_history() {
@@ -287,8 +301,14 @@ update_run_history() {
     return
   fi
 
-  local new_entry="| $date | $total_findings | $auto_fixed | $debt_created | $notes |"
-  sed -i "/^| Date | Findings |/a\\$new_entry" "$TRACKER"
+  awk -v d="$date" -v tf="$total_findings" -v af="$auto_fixed" -v dc="$debt_created" -v n="$notes" '
+    NR == 1 { print; next }
+    NR == 2 { print; next }
+    { print }
+    END { print "| " d " | " tf " | " af " | " dc " | " n " |" }
+  ' "$TRACKER" > "${TRACKER}.new"
+
+  mv "${TRACKER}.new" "$TRACKER"
 }
 
 main() {
@@ -324,6 +344,15 @@ main() {
 
     if [[ -n "${AUTO_FIXED[$file]:-}" ]]; then
       auto_fixed_val="yes"
+      debt_file=""
+    else
+      local finding_slug
+      finding_slug=$(slugify "$(basename "$file" .md)-$issue")
+      debt_file="$DEBT_DIR/${finding_slug}.md"
+      create_debt_file "$debt_file" "$issue" "$TODAY"
+      create_tech_debt_entry "$(basename "$file")" "P3" "$issue" "$debt_file" "$TODAY"
+      ((DEBT_CREATED++)) || true
+      echo "  [debt] Created $debt_file"
     fi
 
     update_finding_in_tracker "$file" "$issue" "$TODAY" "$auto_fixed_val" "$debt_file"
