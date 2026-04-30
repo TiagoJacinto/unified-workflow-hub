@@ -1,4 +1,4 @@
-import * as Sentry from "@sentry/node";
+import { captureException, captureMessage, init } from "@sentry/node";
 import { env } from "@/env/server";
 import type {
 	ISentry,
@@ -8,17 +8,17 @@ import type {
 } from "../interfaces/sentry";
 
 export class SentryMonitor implements ISentry {
-	private isInitialized = false;
+	private readonly isInitialized: boolean = false;
 
 	constructor() {
 		if (env.SENTRY_DSN) {
-			Sentry.init({ dsn: env.SENTRY_DSN });
+			init({ dsn: env.SENTRY_DSN });
 			this.isInitialized = true;
 		}
 	}
 
 	captureException(error: Error, context?: SentryContext): void {
-		Sentry.captureException(error, { extra: context });
+		captureException(error, { extra: context });
 	}
 
 	captureMessage(
@@ -26,7 +26,7 @@ export class SentryMonitor implements ISentry {
 		level: SentryLevel = "info",
 		context?: SentryContext
 	): void {
-		Sentry.captureMessage(message, { level, extra: context });
+		captureMessage(message, { level, extra: context });
 	}
 
 	getHealthStatus(): SentryHealth {

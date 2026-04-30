@@ -1,5 +1,3 @@
-import type { Registry } from "prom-client";
-
 export interface IMetrics {
 	getContentType: () => string;
 	getMetrics: () => Promise<string>;
@@ -12,4 +10,4 @@ export interface IMetrics {
 	register: () => void;
 }
 
-export type { Registry };
+export type { Registry } from "prom-client";

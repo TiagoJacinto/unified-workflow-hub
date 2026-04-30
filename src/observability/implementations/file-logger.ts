@@ -1,9 +1,9 @@
-import { appendFileSync, existsSync, mkdirSync } from "fs";
-import { dirname } from "path";
+import { appendFileSync, existsSync, mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 import type { ILogger, LogLevel, LogMeta } from "../interfaces/logger";
 
 export class FileLogger implements ILogger {
-	private logFilePath: string;
+	private readonly logFilePath: string;
 
 	constructor(logFilePath = "logs/app.log") {
 		this.logFilePath = logFilePath;
@@ -38,11 +38,10 @@ export class FileLogger implements ILogger {
 	}
 
 	private write(entry: LogEntry): void {
-		const line =
-			JSON.stringify({
-				...entry,
-				timestamp: new Date().toISOString(),
-			}) + "\n";
+		const line = `${JSON.stringify({
+			...entry,
+			timestamp: new Date().toISOString(),
+		})}\n`;
 		appendFileSync(this.logFilePath, line);
 	}
 }

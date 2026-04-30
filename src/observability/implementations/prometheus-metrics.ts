@@ -2,16 +2,16 @@ import { Counter, Registry } from "prom-client";
 import type { IMetrics } from "../interfaces/metrics";
 
 export class PrometheusMetrics implements IMetrics {
-	private registry: Registry;
-	private httpRequestsTotal: Counter;
-	private errorsTotal: Counter;
+	private readonly registry: Registry;
+	private readonly httpRequestsTotal: Counter;
+	private readonly errorsTotal: Counter;
 
 	constructor() {
 		this.registry = new Registry();
 		this.httpRequestsTotal = new Counter({
 			name: "http_requests_total",
 			help: "Total number of HTTP requests",
-			labelNames: ["method", "path", "status_code"],
+			labelNames: ["method", "path", "statusCode"],
 			registers: [this.registry],
 		});
 		this.errorsTotal = new Counter({
@@ -30,7 +30,7 @@ export class PrometheusMetrics implements IMetrics {
 		return this.registry.contentType;
 	}
 
-	async getMetrics(): Promise<string> {
+	getMetrics(): Promise<string> {
 		return this.registry.metrics();
 	}
 
@@ -39,7 +39,7 @@ export class PrometheusMetrics implements IMetrics {
 		path: string,
 		statusCode: number
 	): void {
-		this.httpRequestsTotal.inc({ method, path, status_code: statusCode });
+		this.httpRequestsTotal.inc({ method, path, statusCode });
 	}
 
 	incrementErrors(type: string): void {
