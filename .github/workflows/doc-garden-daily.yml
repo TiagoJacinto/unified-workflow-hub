@@ -1,0 +1,25 @@
+name: Doc Garden Daily
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  doc-garden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install deps
+        run: bun install --frozen-lockfile
+
+      - name: Run doc garden
+        run: bash scripts/doc-garden.sh
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          AGENT_ENDPOINT: ${{ vars.AGENT_ENDPOINT }}
