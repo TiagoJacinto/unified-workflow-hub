@@ -3,6 +3,7 @@ set -euo pipefail
 
 BRANCH_NAME="docs/garden-$(date +%Y%m%d)"
 COMMIT_MSG="docs: apply doc-gardening fixes"
+MAX_AUTOMERGE_LINES=10
 
 git checkout main
 git pull origin main
