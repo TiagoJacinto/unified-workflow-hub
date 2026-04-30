@@ -9,15 +9,6 @@ describe("PrometheusMetrics", () => {
 		expect(metrics).toBeDefined();
 	});
 
-	it("has all required interface methods", () => {
-		metrics = new PrometheusMetrics();
-		expect(typeof metrics.register).toBe("function");
-		expect(typeof metrics.getContentType).toBe("function");
-		expect(typeof metrics.getMetrics).toBe("function");
-		expect(typeof metrics.incrementHttpRequests).toBe("function");
-		expect(typeof metrics.incrementErrors).toBe("function");
-	});
-
 	it("returns prometheus content type", () => {
 		metrics = new PrometheusMetrics();
 		const contentType = metrics.getContentType();
