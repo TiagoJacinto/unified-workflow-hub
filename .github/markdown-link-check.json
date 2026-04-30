@@ -1,0 +1,12 @@
+{
+  "ignorePatterns": [
+    {
+      "pattern": "^http"
+    },
+    {
+      "pattern": "index.md"
+    }
+  ],
+  "replacementPatterns": [],
+  "aliveStatusCodes": [200, 206]
+}
