@@ -1,11 +1,136 @@
 # Turborepo Reference
 
-Turborepo is used for monorepo build orchestration.
+Turborepo is used for monorepo build orchestration and caching.
+
+## Project Structure
+
+```
+/
+├── apps/              # Application packages (Next.js, etc.)
+├── packages/           # Shared libraries
+├── docs/               # Documentation
+├── turbo.json          # Turborepo pipeline configuration
+└── package.json       # Workspace root
+```
 
 ## Pipeline Configuration
 
-See turbo.json for pipeline definitions.
+The `turbo.json` defines task pipelines with dependencies:
+
+```json
+{
+  "pipeline": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "test": {
+      "dependsOn": ["build"],
+      "outputs": ["coverage/**"]
+    },
+    "lint": {
+      "outputs": []
+    },
+    "db:push": {
+      "cache": false
+    }
+  }
+}
+```
 
 ## Task Dependencies
 
-Define task dependencies here.
+### Using `dependsOn`
+
+- `"^build"` — depends on all `build` tasks in dependencies (packages your package depends on)
+- `"build"` — depends on `build` task in same package only
+
+### Example: Next.js App
+
+```json
+{
+  "pipeline": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}
+```
+
+## Caching
+
+Turborepo caches task outputs by default. Outputs are restored on cache hit.
+
+### Cache Inputs
+
+- Source files
+- Task command
+- Environment variables (configured ones)
+- Global dependencies
+
+### Ignoring Files
+
+```json
+{
+  "pipeline": {
+    "build": {
+      "inputs": ["src/**", "!src/**/*.test.ts"]
+    }
+  }
+}
+```
+
+## Running Tasks
+
+```bash
+bun turbo build              # Run build in all packages
+bun turbo build --filter=web # Run build only in 'web' app
+bun turbo dev --parallel     # Run dev tasks in parallel
+bun turbo test --filter=...  # Test specific package
+```
+
+## Remote Cache
+
+Configure remote cache for CI/CD:
+
+```bash
+TURBO_TOKEN=<token> TURBO_TEAM=<team> bun turbo build
+```
+
+## Monorepo Patterns
+
+### Shared Config Packages
+
+```json
+// packages/config/package.json
+{
+  "name": "@repo/config",
+  "exports": {
+    "./eslint": "./eslint.config.js",
+    "./typescript": "./tsconfig.json"
+  }
+}
+```
+
+### Dependency Management
+
+```bash
+bun add -w -D typescript    # Add to workspace root
+bun add -w @repo/ui         # Internal package
+```
+
+### Filtering by Directory
+
+```bash
+bun turbo build --filter=./apps//   # Build all apps
+bun turbo build --filter=./packages// # Build all packages
+```

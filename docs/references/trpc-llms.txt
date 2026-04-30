@@ -1,0 +1,310 @@
+# tRPC Reference
+
+This document provides tRPC patterns and conventions for AI agents working with the unified-workflow-hub codebase.
+
+## Router Structure
+
+### Main Router Definition
+
+```typescript
+// src/routers/index.ts
+import { protectedProcedure, publicProcedure, router } from "../index"
+
+export const appRouter = router({
+  healthCheck: publicProcedure.query(() => {
+    return "OK"
+  }),
+  privateData: protectedProcedure.query(({ ctx }) => {
+    return {
+      message: "This is private",
+      user: ctx.session.user,
+    }
+  }),
+})
+
+export type AppRouter = typeof appRouter
+```
+
+### Feature Router Pattern
+
+```typescript
+// src/routers/workflow/request.ts
+import { protectedProcedure, router } from "@/index"
+import { z } from "zod"
+
+const requestSchema = z.object({
+  title: z.string().min(1).max(200),
+  description: z.string().optional(),
+  priority: z.enum(["low", "medium", "high"]),
+})
+
+export const requestRouter = router({
+  create: protectedProcedure
+    .input(requestSchema)
+    .mutation(async ({ ctx, input }) => {
+      // Implementation
+      return result
+    }),
+  
+  list: protectedProcedure
+    .input(z.object({ status: z.enum(["pending", "approved"]).optional() }))
+    .query(async ({ ctx, input }) => {
+      // Implementation
+      return requests
+    }),
+  
+  getById: protectedProcedure
+    .input(z.object({ id: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      // Implementation
+      return request
+    }),
+})
+```
+
+### Aggregating Routers
+
+```typescript
+// src/routers/index.ts
+import { router } from "@/index"
+import { requestRouter } from "./workflow/request"
+import { userRouter } from "./user"
+
+export const appRouter = router({
+  workflow: workflowRouter,
+  user: userRouter,
+})
+```
+
+## tRPC Setup
+
+### Context Creation
+
+```typescript
+// src/index.ts or src/trpc.ts
+import { initTRPC } from "@trpc/server"
+import type { Context } from "./context"
+
+export const t = initTRPC.context<Context>().create()
+```
+
+### Protected vs Public Procedures
+
+```typescript
+// publicProcedure - no auth required
+const publicProcedure = t.procedure
+
+// protectedProcedure - requires auth
+const isAuthed = t.middleware(({ ctx, next }) => {
+  if (!ctx.session?.user) {
+    throw new TRPCError({ code: "UNAUTHORIZED" })
+  }
+  return next({ ctx: { ...ctx, user: ctx.session.user } })
+})
+
+export const protectedProcedure = t.procedure.use(isAuthed)
+```
+
+### Context with Session
+
+```typescript
+// src/context.ts
+import type { Session } from "@/lib/auth"
+
+export function createContext(event: RequestEvent) {
+  const session = await getSession(event)
+  return { session }
+}
+
+export type Context = Awaited<ReturnType<typeof createContext>>
+```
+
+## Error Handling
+
+### Throwing Errors
+
+```typescript
+throw new TRPCError({
+  code: "NOT_FOUND",
+  message: `Request ${id} not found`,
+})
+
+throw new TRPCError({
+  code: "FORBIDDEN",
+  message: "Not authorized to perform this action",
+})
+```
+
+### Error Codes
+
+| Code | Use Case |
+|------|----------|
+| BAD_REQUEST | Invalid input format |
+| UNAUTHORIZED | Not authenticated |
+| FORBIDDEN | Authenticated but not permitted |
+| NOT_FOUND | Resource doesn't exist |
+| CONFLICT | Resource already exists |
+| INTERNAL_SERVER_ERROR | Unexpected failures |
+
+## Input Validation with Zod
+
+### Schema Definition
+
+```typescript
+const createWorkflowSchema = z.object({
+  title: z.string().min(1).max(200),
+  description: z.string().optional(),
+  priority: z.enum(["low", "medium", "high"]),
+  dueDate: z.string().datetime().optional(),
+})
+```
+
+### Using Input in Procedures
+
+```typescript
+protectedProcedure
+  .input(createWorkflowSchema)
+  .mutation(async ({ ctx, input }) => {
+    // input is fully typed and validated
+    return ctx.services.workflow.create(input)
+  })
+```
+
+## Client Usage
+
+### React Query Integration
+
+```typescript
+// src/utils/trpc.ts
+import { createTRPCReact } from "@trpc/react-query"
+import type { AppRouter } from "@/routers"
+
+export const trpc = createTRPCReact<AppRouter>()
+```
+
+### HTTP Batch Link Setup
+
+```typescript
+import { httpBatchLink } from "@trpc/client"
+import { trpc } from "@/utils/trpc"
+
+const client = trpc.createClient({
+  links: [
+    httpBatchLink({
+      url: "/api/trpc",
+    }),
+  ],
+})
+```
+
+### React Provider
+
+```typescript
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { trpc } from "@/utils/trpc"
+
+function App() {
+  const [queryClient] = useState(() => new QueryClient())
+  const [trpcClient] = useState(() =>
+    trpc.createClient({
+      links: [httpBatchLink({ url: "/api/trpc" })],
+    })
+  )
+
+  return (
+    <trpc.Provider client={trpcClient} queryClient={queryClient}>
+      <QueryClientProvider client={queryClient}>
+        <YourApp />
+      </QueryClientProvider>
+    </trpc.Provider>
+  )
+}
+```
+
+## Procedure Patterns
+
+### Queries (Read)
+
+```typescript
+// Simple query
+protectedProcedure.query(async ({ ctx }) => {
+  return ctx.repo.findAll()
+})
+
+// Query with input
+protectedProcedure
+  .input(z.object({ id: z.string().uuid() }))
+  .query(async ({ ctx, input }) => {
+    return ctx.repo.findById(input.id)
+  })
+```
+
+### Mutations (Write)
+
+```typescript
+// Create mutation
+protectedProcedure
+  .input(createSchema)
+  .mutation(async ({ ctx, input }) => {
+    return ctx.repo.create(input)
+  })
+
+// Update mutation
+protectedProcedure
+  .input(updateSchema)
+  .mutation(async ({ ctx, input }) => {
+    const { id, ...data } = input
+    return ctx.repo.update(id, data)
+  })
+```
+
+## Middleware
+
+### Timing Middleware
+
+```typescript
+const timingMiddleware = t.middleware(async ({ ctx, next }) => {
+  const start = Date.now()
+  const result = await next()
+  const duration = Date.now() - start
+  ctx.logger.info({ path: ctx.path, duration }, "tRPC procedure")
+  return result
+})
+```
+
+### Rate Limiting Middleware
+
+```typescript
+const rateLimitMiddleware = t.middleware(async ({ ctx, next }) => {
+  const key = `ratelimit:${ctx.user.id}`
+  const current = await ctx.redis.incr(key)
+  
+  if (current === 1) {
+    await ctx.redis.expire(key, 60)
+  }
+  
+  if (current > 100) {
+    throw new TRPCError({ code: "TOO_MANY_REQUESTS" })
+  }
+  
+  return next()
+})
+```
+
+## File Naming
+
+| Pattern | Description |
+|---------|-------------|
+| `index.ts` | Router aggregation |
+| `*.router.ts` | Feature routers |
+| `*.procedure.ts` | Shared procedures |
+
+## Type Generation
+
+The `AppRouter` type is exported from `src/routers/index.ts` and used for client-side type safety:
+
+```typescript
+import type { AppRouter } from "@/routers"
+
+const client: AppRouter = /* ... */
+```

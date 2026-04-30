@@ -1,0 +1,202 @@
+# shadcn/ui Reference
+
+This document covers shadcn/ui component conventions and patterns for the unified-workflow-hub project.
+
+## Component Location
+
+All UI components live in `src/components/ui/`:
+
+```
+src/components/
+├── ui/                    # shadcn/ui primitives
+│   ├── button.tsx
+│   ├── input.tsx
+│   ├── card.tsx
+│   ├── dropdown-menu.tsx
+│   ├── checkbox.tsx
+│   ├── label.tsx
+│   ├── skeleton.tsx
+│   └── sonner.tsx          # Toast notifications
+├── header.tsx             # Custom layout components
+├── user-menu.tsx
+├── sign-in-form.tsx
+└── sign-up-form.tsx
+```
+
+## Adding Components
+
+```bash
+# Add a new shadcn component
+bun x shadcn add button card input
+
+# Available components
+bun x shadcn add --list
+```
+
+## Component Aliases
+
+Configured in `components.json`:
+
+| Alias | Path | Usage |
+|-------|------|-------|
+| `@/components/ui` | `src/components/ui` | Base UI components |
+| `@/components` | `src/components` | All components |
+| `@/lib/ui/utils` | `src/lib/ui/utils` | cn() utility |
+
+## Using Components
+
+```typescript
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
+```
+
+## cn() Utility
+
+The `cn()` utility merges Tailwind classes:
+
+```typescript
+import { cn } from "@/lib/ui/utils"
+
+function Component({ className }) {
+  return <div className={cn("base-class", className)} />
+}
+```
+
+## Button Component
+
+```typescript
+import { Button } from "@/components/ui/button"
+
+// Variants
+<Button variant="default">Default</Button>
+<Button variant="destructive">Destructive</Button>
+<Button variant="outline">Outline</Button>
+<Button variant="secondary">Secondary</Button>
+<Button variant="ghost">Ghost</Button>
+<Button variant="link">Link</Button>
+
+// Sizes
+<Button size="default">Default</Button>
+<Button size="sm">Small</Button>
+<Button size="lg">Large</Button>
+<Button size="icon">Icon</Button>
+```
+
+## Input Component
+
+```typescript
+import { Input } from "@/components/ui/input"
+
+<Input type="email" placeholder="Email" />
+<Input type="password" placeholder="Password" />
+```
+
+## Form Patterns
+
+```typescript
+import { Label } from "@/components/ui/label"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+
+function SignInForm() {
+  return (
+    <form>
+      <div className="grid gap-2">
+        <div className="grid gap-1">
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" type="email" placeholder="name@example.com" />
+        </div>
+        <div className="grid gap-1">
+          <Label htmlFor="password">Password</Label>
+          <Input id="password" type="password" />
+        </div>
+        <div className="flex items-center gap-2">
+          <Checkbox id="remember" />
+          <Label htmlFor="remember">Remember me</Label>
+        </div>
+        <Button type="submit">Sign in</Button>
+      </div>
+    </form>
+  )
+}
+```
+
+## Card Component
+
+```typescript
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"
+
+<Card>
+  <CardHeader>
+    <CardTitle>Request</CardTitle>
+    <CardDescription>Create a new workflow request</CardDescription>
+  </CardHeader>
+  <CardContent>
+    {/* Form fields */}
+  </CardContent>
+  <CardFooter className="flex gap-2">
+    <Button variant="outline">Cancel</Button>
+    <Button>Submit</Button>
+  </CardFooter>
+</Card>
+```
+
+## Toast Notifications
+
+Using Sonner for toast notifications:
+
+```typescript
+import { toast } from "sonner"
+
+// Usage
+toast.success("Request created")
+toast.error("Failed to create request")
+toast.info("Processing...")
+toast.warning("Review required")
+
+// With description
+toast.error("Failed to save", {
+  description: "Network error. Please try again.",
+})
+```
+
+## Dropdown Menu
+
+```typescript
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
+
+<DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant="outline">Open</Button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent>
+    <DropdownMenuItem>Profile</DropdownMenuItem>
+    <DropdownMenuItem>Settings</DropdownMenuItem>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem>Log out</DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+
+## Custom Components
+
+Business-specific components (not generic UI) go in `src/components/`:
+
+```typescript
+// src/components/user-menu.tsx
+// Custom user menu with auth state
+```
+
+## Styling with Tailwind
+
+Use `tailwind.config.ts` defined in the project. Base color is "neutral" with CSS variables enabled.
+
+## Accessibility
+
+All shadcn components include ARIA attributes. Always provide:
+- `id` for form inputs
+- `htmlFor` for labels
+- `aria-describedby` for error messages
+- `aria-label` for icon-only buttons
