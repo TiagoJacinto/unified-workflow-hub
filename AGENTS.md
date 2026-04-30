@@ -44,6 +44,10 @@ Navigation map to project knowledge sources. This is NOT a rules document—see 
 - [UV Reference](./docs/references/uv-llms.txt)
 - [Turborepo Reference](./docs/references/turborepo-llms.txt)
 
+# ExecPlans
+
+When writing complex features or significant refactors, use an ExecPlan (as described in [PLANS.md](./docs/PLANS.md)) from design to implementation.
+
 ## Workflow
 
 This project uses RPI (Research → Plan → Implement → Validate) workflow. See `.claude/CLAUDE.md` for full workflow details.
@@ -51,11 +55,6 @@ This project uses RPI (Research → Plan → Implement → Validate) workflow. S
 ## Tech Debt
 
 See [Tech Debt Tracker](./docs/exec-plans/tech-debt-tracker.md) for current items.
-
-## Active Plans
-
-- [Active Plans](./docs/exec-plans/active/)
-- [Completed Plans](./docs/exec-plans/completed/)
 
 ## Directory Details
 
