@@ -2,14 +2,13 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "root": true,
   "vcs": {
-		"enabled": true,
-		"useIgnoreFile": true,
-		"clientKind": "git"
+    "enabled": true,
+    "useIgnoreFile": true,
+    "clientKind": "git"
   },
   "files": {
     "ignoreUnknown": false,
     "includes": [
-      "**",
       "!**/.next",
       "!**/dist",
       "!**/.turbo",
@@ -35,13 +34,13 @@
     "indentStyle": "tab"
   },
   "assist": {
-		"enabled": true,
+    "enabled": true,
     "actions": {
-			"recommended": true,
+      "recommended": true,
       "source": {
-				"recommended": true,
-				"organizeImports": "on",
-				"useSortedAttributes": "on"
+        "recommended": true,
+        "organizeImports": "on",
+        "useSortedAttributes": "on"
       }
     }
   },
@@ -53,6 +52,13 @@
         "useExhaustiveDependencies": "info"
       },
       "nursery": {
+        "noExcessiveLinesPerFile": {
+          "level": "warn",
+          "options": {
+            "maxLines": 300,
+            "skipBlankLines": false
+          }
+        },
         "useSortedClasses": {
           "level": "warn",
           "fix": "safe",
@@ -71,37 +77,94 @@
         "noUnusedTemplateLiteral": "error",
         "useNumberNamespace": "error",
         "noInferrableTypes": "error",
-        "noUselessElse": "error"
+        "noUselessElse": "error",
+        "useNamingConvention": {
+          "level": "warn",
+          "options": {
+            "strictCase": false,
+            "conventions": [
+              {
+                "selector": {
+                  "kind": "typeAlias"
+                },
+                "formats": ["PascalCase"]
+              },
+              {
+                "selector": {
+                  "kind": "interface"
+                },
+                "formats": ["PascalCase"]
+              },
+              {
+                "selector": {
+                  "kind": "typeParameter"
+                },
+                "formats": ["PascalCase"]
+              },
+              {
+                "selector": {
+                  "kind": "class"
+                },
+                "formats": ["PascalCase"]
+              },
+              {
+                "selector": {
+                  "kind": "enum"
+                },
+                "formats": ["PascalCase"]
+              },
+              {
+                "selector": {
+                  "kind": "function"
+                },
+                "formats": ["camelCase", "PascalCase"]
+              },
+              {
+                "selector": {
+                  "kind": "var",
+                  "scope": "global"
+                },
+                "formats": ["camelCase", "PascalCase"]
+              },
+              {
+                "selector": {
+                  "kind": "objectLiteralMember"
+                },
+                "formats": ["PascalCase", "camelCase", "CONSTANT_CASE"]
+              }
+            ]
+          }
+        }
       }
     }
   },
-	"html": {
-		"formatter": {
-			"enabled": true
-		}
-	},
-  "javascript": {
-		"assist": {
-			"enabled": true
-		},
-		"linter": {
-			"enabled": true
-		},
+  "html": {
     "formatter": {
-			"enabled": true,
+      "enabled": true
+    }
+  },
+  "javascript": {
+    "assist": {
+      "enabled": true
+    },
+    "linter": {
+      "enabled": true
+    },
+    "formatter": {
+      "enabled": true,
       "quoteStyle": "double"
     }
   },
   "css": {
-		"assist": {
-			"enabled": true
-		},
-		"formatter": {
-			"enabled": true
-		},
-		"linter": {
-			"enabled": true
-		},
+    "assist": {
+      "enabled": true
+    },
+    "formatter": {
+      "enabled": true
+    },
+    "linter": {
+      "enabled": true
+    },
     "parser": {
       "cssModules": true,
       "tailwindDirectives": true
