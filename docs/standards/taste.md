@@ -227,15 +227,15 @@ Use early returns to reduce nesting and improve readability.
 // ✅ Good: early return for guard clauses
 async function processRequest(id: RequestId) {
   const request = await repo.findRequest(id)
-  
+
   if (!request) {
     throw new TRPCError({ code: "NOT_FOUND" })
   }
-  
+
   if (!canUserModifyRequest(request)) {
     throw new TRPCError({ code: "FORBIDDEN" })
   }
-  
+
   // main logic
 }
 
