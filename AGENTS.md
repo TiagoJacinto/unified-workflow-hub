@@ -8,6 +8,7 @@ Navigation map to project knowledge sources. This is NOT a rules document—see 
 - [Design Docs](./docs/design-docs/index.md) - Architecture and design decisions
 - [Product Specs](./docs/product-specs/index.md) - Feature specifications
 - [Tech Debt](./docs/exec-plans/tech-debt-tracker.md) - Technical debt tracking
+- [ARCHITECTURE.md](./ARCHITECTURE.md) - High-level architecture and code map
 
 ## Project Structure
 
