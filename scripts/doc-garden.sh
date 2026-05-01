@@ -374,27 +374,40 @@ main() {
 
   git add -A
   git commit -m "$COMMIT_MSG" || echo "[doc-garden] Nothing to commit"
-  git push -u origin "$BRANCH_NAME" --quiet 2>/dev/null || echo "[doc-garden] Push failed or nothing to push"
+  git push -u origin "$BRANCH_NAME" --quiet 2>&1 || echo "[doc-garden] Push failed or nothing to push"
+
+  local gh_authenticated=0
+  if gh auth status &>/dev/null; then
+    gh_authenticated=1
+  fi
 
   if git log --oneline -1 | grep -q "$COMMIT_MSG"; then
     echo "[doc-garden] Creating PR..."
-    gh pr create \
+    local pr_output
+    pr_output=$(gh pr create \
       --title "docs: doc-gardening $TODAY" \
       --body "Automated doc-gardening run. Findings: $FINDINGS_COUNT, Auto-fixed: $AUTO_FIXED_COUNT." \
       --base main \
-      --label "automation,doc-garden" 2>/dev/null || echo "[doc-garden] PR creation skipped (no changes or gh not authenticated)"
+      --label "automation,doc-garden" 2>&1) || true
 
-    if gh pr view "$BRANCH_NAME" --json url --jq '.url' 2>/dev/null | grep -q "http"; then
-      echo "[doc-garden] PR created: $(gh pr view "$BRANCH_NAME" --json url --jq '.url')"
+    if echo "$pr_output" | grep -qE '^https://github.com/'; then
+      echo "[doc-garden] PR created: $(echo "$pr_output" | grep '^https://github.com/' | head -1)"
 
       sleep 5
 
-      if gh pr checks "$BRANCH_NAME" --passing 2>/dev/null | grep -q "check\|typecheck\|lint"; then
+      if gh pr checks "$BRANCH_NAME" --passing 2>&1 | grep -q "check\|typecheck\|lint"; then
         echo "[doc-garden] CI passed, attempting automerge..."
-        gh pr merge --squash --delete-branch --admin --yes 2>/dev/null && echo "[doc-garden] Merged!" || echo "[doc-garden] Merge failed or already merged"
+        gh pr merge --squash --delete-branch --admin --yes 2>&1 && echo "[doc-garden] Merged!" || echo "[doc-garden] Merge failed or already merged"
       else
         echo "[doc-garden] CI not passing yet, PR left open for review"
       fi
+    elif echo "$pr_output" | grep -q "already exists\|HTTP 422"; then
+      echo "[doc-garden] PR already exists, checking status..."
+    elif [[ "$pr_output" == *"already up to date"* ]] || [[ "$pr_output" == *"no commits between"* ]]; then
+      echo "[doc-garden] PR creation skipped (no changes between branches)"
+    else
+      echo "[doc-garden] PR creation failed${gh_authenticated:+ — gh not authenticated}:" >&2
+      echo "$pr_output" | head -5 >&2
     fi
   fi
 
